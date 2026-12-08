@@ -1,0 +1,91 @@
+import pyttsx3
+import speech_recognition as sr
+import datetime
+import random
+
+# Initialize the text-to-speech engine
+#engine = pyttsx3.init()
+
+def speak(text):
+    print(f"Assistant: {text}")
+    engine = pyttsx3.init()
+    engine.setProperty('rate', 200)  # Increase the speech rate (default is ~150)
+    engine.say(text)
+    engine.runAndWait()
+
+def listen():
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("Listening...")
+        audio = r.listen(source)
+    try:
+        query = r.recognize_google(audio)
+        print(f"You said: {query}")
+        return query.lower()
+    except Exception as e:
+        speak("Sorry, I didn't catch that. Please try again.")
+        return None
+
+def get_time():
+    now = datetime.datetime.now()
+    return now.strftime("%I:%M %p")
+
+def tell_joke():
+    jokes = [
+        "Why do programmers prefer dark mode? Because light attracts bugs!",
+        "Why did the computer show up at work late? It had a hard drive!",
+        "Why do Java developers wear glasses? Because they don't see sharp!",
+        "How many programmers does it take to change a light bulb? None, that's a hardware problem!",
+        "Why was the cell phone wearing glasses? Because it lost its contacts!"
+    ]
+    return random.choice(jokes)
+
+def roll_dice():
+    return f"You rolled a {random.randint(1, 6)}."
+
+def random_fact():
+    facts = [
+        "Honey never spoils.",
+        "Bananas are berries, but strawberries aren't.",
+        "A group of flamingos is called a flamboyance.",
+        "Octopuses have three hearts.",
+        "The Eiffel Tower can be 15 cm taller during hot days.",
+        "There are more stars in the universe than grains of sand on Earth."
+    ]
+    return random.choice(facts)
+
+def spell_word(word):
+    return ' '.join(list(word))
+
+def main():
+    speak("Hello! I am your voice assistant. Ask me to tell the time, tell a joke, roll a dice, random fact or say something for me to repeat.")
+    while True:
+        query = listen()
+        if not query:
+            continue
+        if "time" in query:
+            current_time = get_time()
+            speak(f"The current time is {current_time}.")
+        elif "joke" in query:
+            joke = tell_joke()
+            speak(joke)
+        elif "fact" in query:
+            fact = random_fact()
+            speak(fact)
+        elif "dice" in query or "roll" in query:
+            result = roll_dice()
+            speak(result)
+        elif "spell" in query:
+            speak("Please say the word you want me to spell.")
+            word = listen()
+            if word:
+                spelled = spell_word(word)
+                speak(f"The spelling is: {spelled}")
+        elif "exit" in query or "quit" in query or "stop" in query:
+            speak("Goodbye!")
+            break
+        else:
+            speak(f"You said: {query}")
+
+if __name__ == "__main__":
+    main()
